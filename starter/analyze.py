@@ -1,4 +1,6 @@
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
 
 class SplitError(ValueError):
@@ -15,27 +17,51 @@ class Cluster:
 
 
 def load_dev_trace(path: str) -> list[dict]:
-    """Đọc tệp UTF-8 JSONL tại path, trả danh sách object theo thứ tự tệp.
-
-    Bỏ dòng trắng, tệp rỗng cho danh sách rỗng. Một dòng thiếu split hoặc
-    có split khác dev làm hỏng cả lượt đọc và gây SplitError. Tệp thiếu gây
-    OSError, JSON lỗi gây ValueError. Ví dụ 2 dòng dev và 1 dòng trắng cho 2 row.
-
-    Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Tác vụ và trace.
-    """
-    raise NotImplementedError("TODO T1: load_dev_trace")
+    """Đọc tệp UTF-8 JSONL tại path, trả danh sách object theo thứ tự tệp."""
+    rows: list[dict] = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        obj = json.loads(line)
+        if not isinstance(obj, dict):
+            raise ValueError("Dòng trace phải là đối tượng JSON")
+        if obj.get("split") != "dev":
+            raise SplitError(f"Split không hợp lệ: {obj.get('split')!r}")
+        rows.append(obj)
+    return rows
 
 
 def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
-    """Nhận trace dev và kích thước cụm tối thiểu, trả các Cluster tất định.
-
-    Cụm dùng khóa family:tag đầu tiên, chỉ gồm tác vụ trượt, tính task_id
-    duy nhất. Evidence lưu tối thiểu 2 event test_result thật dưới dạng
-    {task_id, split, event}. hypothesis ban đầu rỗng. Loại cụm nhỏ hoặc
-    thiếu evidence. Từ chối split khác dev bằng SplitError và min_size < 1
-    bằng ValueError. Ví dụ 3 tác vụ cùng họ và tag đủ evidence tạo 1 cụm
-    với min_size=3, còn 2 tác vụ tạo 0 cụm.
-
-    Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Hàm học viên.
-    """
-    raise NotImplementedError("TODO T1: cluster_failures")
+    """Nhận trace dev và kích thước cụm tối thiểu, trả các Cluster tất định."""
+    if isinstance(min_size, bool) or not isinstance(min_size, int) or min_size < 1:
+        raise ValueError("min_size phải là số nguyên >= 1")
+    grouped: dict[str, dict] = {}
+    for row in rows:
+        if not isinstance(row, dict) or row.get("split") != "dev":
+            raise SplitError("Chỉ chấp nhận trace thuộc split dev")
+        if row.get("passed") is not False:
+            continue
+        family = row.get("family")
+        tags = row.get("failed_tags") or []
+        task_id = row.get("task_id")
+        if not family or not tags or not task_id:
+            continue
+        key = f"{family}:{tags[0]}"
+        bucket = grouped.setdefault(key, {"task_ids": set(), "evidence": []})
+        bucket["task_ids"].add(task_id)
+        for ev in row.get("events") or []:
+            if isinstance(ev, dict) and ev.get("type") == "test_result":
+                bucket["evidence"].append({"task_id": task_id, "split": "dev", "event": ev})
+    clusters = [
+        Cluster(
+            key=key,
+            task_ids=sorted(bucket["task_ids"]),
+            evidence=bucket["evidence"],
+            hypothesis="",
+            split="dev",
+        )
+        for key, bucket in grouped.items()
+        if len(bucket["task_ids"]) >= min_size and len(bucket["evidence"]) >= 2
+    ]
+    clusters.sort(key=lambda c: (-len(c.task_ids), c.key))
+    return clusters
