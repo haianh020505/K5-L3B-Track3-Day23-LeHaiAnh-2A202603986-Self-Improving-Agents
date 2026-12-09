@@ -1,0 +1,87 @@
+{
+  "baseline_v0": {
+    "val_b_pass_rate": 0.35,
+    "val_b_passed": 7,
+    "val_b_total": 20,
+    "val_pass_rate": 0.5,
+    "val_passed": 20,
+    "val_total": 40
+  },
+  "candidates_val": [
+    {
+      "candidate": "s2_cand_1",
+      "guard_ok": true,
+      "lesson": "Check whether the same boundary behavior applies to each input.",
+      "val_pass_rate": 0.55,
+      "val_passed": 22,
+      "val_tokens_per_task": 482.85,
+      "val_total": 40
+    },
+    {
+      "candidate": "s2_cand_2",
+      "guard_ok": true,
+      "lesson": "Chunk: keep partial batch, reject invalid size.",
+      "val_pass_rate": 0.725,
+      "val_passed": 29,
+      "val_tokens_per_task": 480.23,
+      "val_total": 40
+    },
+    {
+      "candidate": "s2_cand_3",
+      "guard_ok": true,
+      "lesson": "Moving average: reject invalid window, including empty.",
+      "val_pass_rate": 0.6,
+      "val_passed": 24,
+      "val_tokens_per_task": 481.57,
+      "val_total": 40
+    },
+    {
+      "candidate": "s2_cand_4",
+      "guard_ok": true,
+      "lesson": "Chunk: keep partial batch, reject invalid size. Moving average: reject invalid window, including empty.",
+      "val_pass_rate": 0.7,
+      "val_passed": 28,
+      "val_tokens_per_task": 495.7,
+      "val_total": 40
+    },
+    {
+      "candidate": "s2_cand_5",
+      "guard_ok": true,
+      "lesson": "Dedupe: keep first occurrence in order. Chunk: keep partial batch, reject invalid size.",
+      "val_pass_rate": 0.775,
+      "val_passed": 31,
+      "val_tokens_per_task": 490.9,
+      "val_total": 40
+    }
+  ],
+  "conditions": {
+    "k_candidates": 5,
+    "llm_mode": "mock",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "seed": 2311,
+    "val_b_size": 20,
+    "val_size": 40,
+    "workspace": "isolated_copy"
+  },
+  "experiment": "S2_selection_optimism",
+  "selected_candidate": {
+    "candidate": "s2_cand_5",
+    "optimism_gap_pp": 2.5,
+    "val_b_pass_rate": 0.75,
+    "val_b_passed": 15,
+    "val_b_total": 20,
+    "val_pass_rate": 0.775,
+    "val_passed": 31,
+    "val_total": 40
+  },
+  "selection_rule": "Select candidate with maximum val_pass_rate (tie-break: lowest val_tokens_per_task) among guard-passing candidates.",
+  "winners_curse_simulation": {
+    "candidates": 5,
+    "expected_optimism_pp": 9.01,
+    "mean_best": 0.69013,
+    "seed": 2311,
+    "tasks": 40,
+    "trials": 5000,
+    "true_rate": 0.6
+  }
+}

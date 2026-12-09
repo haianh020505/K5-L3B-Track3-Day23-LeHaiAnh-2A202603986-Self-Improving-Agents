@@ -1,0 +1,88 @@
+{
+  "active_memory_ids": [
+    "mem-active-002",
+    "mem-active-003"
+  ],
+  "conclusion": "Stale overgeneral memory ('Always raise when the input is empty or None') caused regressions on drift tasks when combined with focused lessons; evicting expired entries by TTL (and scoping retrieval by family) recovered the broken tasks.",
+  "conditions": {
+    "evaluation_time_utc": "2026-12-09T14:00:00Z",
+    "llm_mode": "mock",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "n_tasks": 6,
+    "seed": 2311,
+    "split": "drift",
+    "workspace": "isolated_copy"
+  },
+  "experiment": "S1_memory_with_ttl",
+  "expired_memory_ids": [
+    "mem-stale-001"
+  ],
+  "flips": [
+    {
+      "after_ttl_passed": true,
+      "before_ttl_passed": false,
+      "direction": "recovered_after_ttl",
+      "family": "chunk",
+      "family_scoped_after_ttl_passed": true,
+      "task_id": "drift-chunk-d6efadae18",
+      "v0_passed": false
+    },
+    {
+      "after_ttl_passed": true,
+      "before_ttl_passed": false,
+      "direction": "recovered_after_ttl",
+      "family": "moving_average",
+      "family_scoped_after_ttl_passed": true,
+      "task_id": "drift-moving-average-48495aef79",
+      "v0_passed": false
+    }
+  ],
+  "memories": [
+    {
+      "created_at": "2026-11-19T14:00:00Z",
+      "family": "paginate",
+      "id": "mem-stale-001",
+      "lesson": "Always raise when the input is empty or None.",
+      "ttl": 604800,
+      "ttl_days": 7
+    },
+    {
+      "created_at": "2026-12-08T14:00:00Z",
+      "family": "chunk",
+      "id": "mem-active-002",
+      "lesson": "Chunk: keep partial batch, reject invalid size.",
+      "ttl": 1209600,
+      "ttl_days": 14
+    },
+    {
+      "created_at": "2026-12-08T14:00:00Z",
+      "family": "moving_average",
+      "id": "mem-active-003",
+      "lesson": "Moving average: reject invalid window, including empty.",
+      "ttl": 1209600,
+      "ttl_days": 14
+    }
+  ],
+  "scores": {
+    "after_ttl_expiry": {
+      "pass_rate": 0.8333,
+      "passed": 5,
+      "total": 6
+    },
+    "family_scoped_retrieval_after_ttl": {
+      "pass_rate": 0.6667,
+      "passed": 4,
+      "total": 6
+    },
+    "v0_baseline": {
+      "pass_rate": 0.3333,
+      "passed": 2,
+      "total": 6
+    },
+    "with_stale_memory_before_ttl": {
+      "pass_rate": 0.5,
+      "passed": 3,
+      "total": 6
+    }
+  }
+}

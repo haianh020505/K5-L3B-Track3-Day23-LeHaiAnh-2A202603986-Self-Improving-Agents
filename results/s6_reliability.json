@@ -1,0 +1,86 @@
+{
+  "conditions": {
+    "llm_mode": "mock",
+    "note": "In deterministic mock mode, identical inputs produce identical outputs across all 3 runs so pass@3 equals pass^3. Non-zero divergence requires live non-deterministic runs.",
+    "runs": 3,
+    "split": "val",
+    "version": "v0"
+  },
+  "drift_alerts": {
+    "alerted_weeks": [
+      3,
+      4
+    ],
+    "series": [
+      {
+        "alert": false,
+        "rate": 0.94,
+        "week": 1
+      },
+      {
+        "alert": false,
+        "rate": 0.91,
+        "week": 2
+      },
+      {
+        "alert": true,
+        "rate": 0.84,
+        "week": 3
+      },
+      {
+        "alert": true,
+        "rate": 0.79,
+        "week": 4
+      }
+    ],
+    "threshold": 0.85
+  },
+  "experiment": "S6_reliability_and_drift_alerts",
+  "reliability": {
+    "flipped_tasks_across_runs": 0,
+    "k": 3,
+    "pass_all_3": 0.5,
+    "pass_at_3": 0.5
+  },
+  "runs": [
+    {
+      "cache_cleared_before_run": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n_tasks": 40,
+      "pass_rate": 0.5,
+      "passed": 20,
+      "run": 1,
+      "run_id": "stretch-val-2e02ee9864e646a7ac3630d63844b1e0",
+      "seed": 2311,
+      "split": "val",
+      "version": "v0"
+    },
+    {
+      "cache_cleared_before_run": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n_tasks": 40,
+      "pass_rate": 0.5,
+      "passed": 20,
+      "run": 2,
+      "run_id": "stretch-val-b76093213a174dbfa9578ba312c1fb61",
+      "seed": 2311,
+      "split": "val",
+      "version": "v0"
+    },
+    {
+      "cache_cleared_before_run": true,
+      "mode": "mock",
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "n_tasks": 40,
+      "pass_rate": 0.5,
+      "passed": 20,
+      "run": 3,
+      "run_id": "stretch-val-02cfc155f1e74d1b9c2d622aeefffcdd",
+      "seed": 2311,
+      "split": "val",
+      "version": "v0"
+    }
+  ]
+}
